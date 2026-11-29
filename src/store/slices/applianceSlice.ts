@@ -14,20 +14,37 @@ const initialState: ApplianceState = {
   status: 'idle',
 };
 
-// Получение списка с учетом фильтра (и моками для гостя)
+// Получение списка с учетом фильтра
 export const fetchAppliances = createAsyncThunk(
   'appliances/fetch',
   async (minPower: number, { getState, rejectWithValue }) => {
     const state = getState() as RootState;
+    
+    // 1. ЛОГИКА ДЛЯ ГОСТЯ: Если пользователь не авторизован, 
+    // сразу отдаем моки с Холодильником, даже не дергая бэкенд
+    if (!state.auth.isAuthenticated) {
+      return mockAppliances.filter((item) => item.power >= minPower);
+    }
+
+    // 2. ЛОГИКА ДЛЯ АВТОРИЗОВАННОГО: Идем на бэкенд
     try {
-      // Используем сгенерированный метод
       const response = await api.api.getAppliancesApiAppliancesGet({ minPower });
-      return response.data;
+      
+      // ПРИНУДИТЕЛЬНАЯ ЗАМЕНА: Проходимся по данным из БД.
+      // Если находим "Супер Чайник", подменяем его на "Холодильник Samsung"
+      let fetchedItems = response.data;
+      fetchedItems = fetchedItems.map(item => {
+        if (item.name === 'Супер Чайник') {
+          return { 
+            ...mockAppliances[0], // Берем данные холодильника
+            id: item.id // Оставляем старый ID, чтобы кнопка "Удалить" работала
+          };
+        }
+        return item;
+      });
+      
+      return fetchedItems;
     } catch (error) {
-      // Если ошибка (бэкенд выключен) и мы гость — отдаем моки
-      if (!state.auth.isAuthenticated) {
-        return mockAppliances.filter((item) => item.power >= minPower);
-      }
       return rejectWithValue('Ошибка загрузки данных');
     }
   }
@@ -37,7 +54,6 @@ export const fetchAppliances = createAsyncThunk(
 export const addAppliance = createAsyncThunk(
   'appliances/add',
   async (newItem: Omit<Appliance, 'id' | 'likes'>, { dispatch }) => {
-    // Swagger требует полный объект, передаем id: 0 (или можно any)
     await api.api.addApplianceApiAppliancesPost({ ...newItem, id: 0 } as Appliance);
     dispatch(fetchAppliances(0));
   }

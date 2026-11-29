@@ -15,7 +15,7 @@ class Appliance(BaseModel):
     likes: int = 0
 
 db = [
-    Appliance(id=1, name="Супер Чайник", power=2000, frequency=50, price=2500, image="http://localhost:9000/s3/teapot.jpg"),
+    Appliance(id=1, name="Супер Чайник", power=2000, frequency=50, price=2500, image="https://via.placeholder.com/300x200?text=Teapot"),
     Appliance(id=2, name="Бэкенд Утюг", power=1500, frequency=50, price=1500)
 ]
 

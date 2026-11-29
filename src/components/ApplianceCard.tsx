@@ -14,28 +14,37 @@ export const ApplianceCard: React.FC<Props> = ({ appliance }) => {
   const { status } = useSelector((state: RootState) => state.appliances);
 
   const getImageUrl = (path?: string | null) => {
-    if (!path) return 'https://via.placeholder.com/300x200?text=No+Image';
+    if (!path) return 'https://placehold.co/300x200?text=No+Image';
     
-    // 1. Берем только последнюю часть пути (само имя файла: teapot.jpg)
-    const filename = path.split('/').pop();
-    
-    // 2. Формируем правильный путь. Судя по скриншоту, файл лежит в папке buckets
-    // Возвращаем путь через прокси: /s3/buckets/имя_файла
-    return `/s3/buckets/${filename}`;
+    // Base64, полные ссылки (http) или blob
+    if (path.startsWith('data:') || path.startsWith('http') || path.startsWith('blob:')) return path;
+
+    // Текстовые заглушки (например, 300x200?text=Teapot)
+    if (path.includes('text=')) return `https://placehold.co/${path}`;
+
+    // ЛОКАЛЬНЫЕ КАРТИНКИ (из папки public), например "/refrigerator.jpg"
+    if (path.startsWith('/')) return path;
+
+    // UUID из базы S3 (без слэшей)
+    return `/s3/buckets/${path}`;
   };
 
   const imageUrl = getImageUrl(appliance.image);
 
   return (
     <div className="appliance-card">
-      <img
-        className="appliance-image"
-        src={imageUrl}
-        alt={appliance.name}
-        onError={(e) => {
-          (e.target as HTMLImageElement).src = 'https://via.placeholder.com/300x200?text=No+Image';
-        }}
-      />
+      <div className="image-container" style={{ width: '100%', height: '150px', overflow: 'hidden', backgroundColor: '#f0f0f0' }}>
+        <img
+          className="appliance-image"
+          src={imageUrl}
+          alt={appliance.name}
+          style={{ width: '100%', height: '100%', objectFit: 'cover' }}
+          onError={(e) => {
+            (e.target as HTMLImageElement).src = 'https://placehold.co/300x200?text=No+Image';
+          }}
+        />
+      </div>
+      
       <div className="appliance-info">
         <h3>{appliance.name}</h3>
         
