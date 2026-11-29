@@ -1,36 +1,50 @@
 import React, { useState } from 'react';
-import { Container, Form, Button } from 'react-bootstrap';
 import { useDispatch, useSelector } from 'react-redux';
-import type { AppDispatch, RootState  } from '../store';
+import type { AppDispatch, RootState } from '../store';
 import { addAppliance } from '../store/slices/applianceSlice';
 import { useNavigate } from 'react-router-dom';
 
 export const AddPage: React.FC = () => {
   const { isAuthenticated } = useSelector((state: RootState) => state.auth);
+  const { status } = useSelector((state: RootState) => state.appliances);
   const dispatch = useDispatch<AppDispatch>();
   const navigate = useNavigate();
+
   const [name, setName] = useState('');
   const [power, setPower] = useState(1000);
+  const [frequency, setFrequency] = useState(50);
   const [price, setPrice] = useState(1000);
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!isAuthenticated) return alert('Только для авторизованных!');
-    dispatch(addAppliance({ name, power, frequency: 50, price, image: '', video: '' }));
+    await dispatch(addAppliance({ name, power, frequency, price, image: '', video: '' }));
     navigate('/');
   };
 
   return (
-    <Container className="mt-4" style={{ maxWidth: '500px' }}>
-      <h2>Добавление услуги</h2>
-      {!isAuthenticated ? <p className="text-danger">Войдите, чтобы добавлять услуги.</p> : (
-        <Form onSubmit={handleSubmit} className="bg-white p-4 rounded shadow-sm">
-          <Form.Group className="mb-3"><Form.Label>Название</Form.Label><Form.Control type="text" value={name} onChange={e => setName(e.target.value)} required /></Form.Group>
-          <Form.Group className="mb-3"><Form.Label>Мощность (Вт)</Form.Label><Form.Control type="number" value={power} onChange={e => setPower(Number(e.target.value))} required /></Form.Group>
-          <Form.Group className="mb-3"><Form.Label>Цена (₽)</Form.Label><Form.Control type="number" value={price} onChange={e => setPrice(Number(e.target.value))} required /></Form.Group>
-          <Button type="submit" className="btn-orange w-100">Добавить</Button>
-        </Form>
+    <div style={{ padding: '16px' }}>
+      <h1>Добавление услуги</h1>
+      {!isAuthenticated ? (
+        <p style={{ color: '#d32f2f' }}>Войдите, чтобы добавлять услуги.</p>
+      ) : (
+        <form onSubmit={handleSubmit} className="appliance-form">
+          <div className="form-section">
+            <h3>Основная информация</h3>
+            <label>Название</label>
+            <input type="text" value={name} onChange={(e) => setName(e.target.value)} required />
+            <label>Мощность (Вт)</label>
+            <input type="number" value={power} onChange={(e) => setPower(Number(e.target.value))} required />
+            <label>Частота (Гц)</label>
+            <input type="number" value={frequency} onChange={(e) => setFrequency(Number(e.target.value))} required />
+            <label>Цена (₽)</label>
+            <input type="number" value={price} onChange={(e) => setPrice(Number(e.target.value))} required />
+          </div>
+          <button type="submit" disabled={status === 'loading'}>
+            {status === 'loading' ? 'Сохранение...' : 'Добавить'}
+          </button>
+        </form>
       )}
-    </Container>
+    </div>
   );
 };
