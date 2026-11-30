@@ -26,7 +26,7 @@ export const BottomNav: React.FC = () => {
     navigate('/');
   };
 
-  const getClassName = (path: string) => 
+  const getClassName = (path: string) =>
     `nav-item ${location.pathname === path ? 'active' : ''}`;
 
   return (
@@ -54,7 +54,7 @@ export const BottomNav: React.FC = () => {
           <rect x="3" y="3" width="18" height="18" rx="2"/>
           <path d="M12 8v8M8 12h8"/>
         </svg>
-        <span>Добавить</span>
+        <span>Добавление</span>
       </Link>
 
       {!isAuthenticated ? (

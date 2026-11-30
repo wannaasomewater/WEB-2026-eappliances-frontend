@@ -1,6 +1,7 @@
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, HTTPException, Response # <-- Добавили Response
 from pydantic import BaseModel
 from typing import List, Optional
+import uuid # <-- Для генерации ID сессии
 
 app = FastAPI()
 
@@ -24,9 +25,23 @@ class LoginData(BaseModel):
     password: str
 
 @app.post("/api/login")
-def login(data: LoginData):
+def login(data: LoginData, response: Response): # <-- Добавили response
     if data.username == "admin" and data.password == "admin":
-        return {"token": "fake-jwt-token-12345"}
+        # Генерируем случайный ID сессии (в реальной лабе он должен сохраняться в Redis)
+        session_id = str(uuid.uuid4())
+
+        # Устанавливаем cookie
+        response.set_cookie(
+            key="session",
+            value=session_id,
+            httponly=True,
+            max_age=3600,
+            samesite="lax"
+        )
+
+        # Возвращаем успех БЕЗ ТОКЕНА
+        return {"status": "success", "message": "Вы успешно вошли"}
+
     raise HTTPException(status_code=401, detail="Bad credentials")
 
 @app.get("/api/appliances", response_model=List[Appliance])
