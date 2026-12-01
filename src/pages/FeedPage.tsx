@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { useDispatch, useSelector } from 'react-redux';
 import type { AppDispatch, RootState } from '../store';
 import { fetchAppliances, likeAppliance } from '../store/slices/applianceSlice';
@@ -7,12 +8,24 @@ export const FeedPage: React.FC = () => {
   const dispatch = useDispatch<AppDispatch>();
   const { items, status } = useSelector((state: RootState) => state.appliances);
   const { minPower } = useSelector((state: RootState) => state.filter);
+  
+  const [searchParams] = useSearchParams();
+  const idParam = searchParams.get('id');
 
   const [currentIndex, setCurrentIndex] = useState(0);
 
   useEffect(() => {
     dispatch(fetchAppliances(minPower));
   }, [dispatch, minPower]);
+
+  useEffect(() => {
+    if (idParam && items.length > 0) {
+      const index = items.findIndex(item => item.id === Number(idParam));
+      if (index !== -1) {
+        setCurrentIndex(index);
+      }
+    }
+  }, [idParam, items]);
 
   if (status === 'loading') {
     return <div style={{ textAlign: 'center', marginTop: '50px', color: '#fff' }}>Загрузка...</div>;
@@ -22,8 +35,8 @@ export const FeedPage: React.FC = () => {
     return <div style={{ padding: '20px' }}>Нет данных для отображения.</div>;
   }
 
-  // Теперь берем данные напрямую из БД (без хардкода)
   const currentItem = items[currentIndex] || items[0];
+  const videoSrc = currentItem.video || '';
 
   const handleNext = () => {
     setCurrentIndex((prev) => (prev + 1) % items.length);
@@ -37,7 +50,11 @@ export const FeedPage: React.FC = () => {
 
   return (
     <div className="video-feed-container">
-      <video src="/refrigerator.mp4" autoPlay loop muted playsInline className="feed-video" />
+      {videoSrc ? (
+        <video src={videoSrc} autoPlay loop muted playsInline className="feed-video" />
+      ) : (
+         <div style={{ width: '100%', height: '100%', backgroundColor: '#111', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#fff' }}>Видео нет</div>
+      )}
       
       <div className="feed-overlay">
         <div className="feed-left">

@@ -1,5 +1,7 @@
 import type { Appliance } from './api/Api';
 
+const BASE = import.meta.env.BASE_URL;
+
 export const mockAppliances: Appliance[] = [
   { 
     id: 1, 
@@ -7,8 +9,8 @@ export const mockAppliances: Appliance[] = [
     power: 350, 
     frequency: 50, 
     price: 120000, 
-    image: '/refrigerator.jpg', 
-    video: '', 
+    image: `${BASE}assets/refrigerator.jpg`, 
+    video: `${BASE}assets/refrigerator.mp4`, 
     likes: 12 
   },
   { 
@@ -17,8 +19,8 @@ export const mockAppliances: Appliance[] = [
     power: 1500, 
     frequency: 50, 
     price: 3000, 
-    image: 'https://placehold.co/300x200?text=Iron', 
-    video: '', 
+    image: `${BASE}assets/refrigerator.jpg`, 
+    video: `${BASE}assets/refrigerator.mp4`, 
     likes: 3 
   },
 ];

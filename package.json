@@ -8,29 +8,34 @@
     "build": "tsc -b && vite build",
     "lint": "oxlint",
     "preview": "vite preview",
-    "generate-api": "node scripts/generate-api.mjs"
+    "generate-api": "node scripts/generate-api.mjs",
+    "deploy": "gh-pages -d dist"
   },
   "dependencies": {
     "@reduxjs/toolkit": "^2.14.0",
     "axios": "^1.21.1",
     "bootstrap": "^5.3.8",
+    "gh-pages": "^6.3.0",
+    "js-cookie": "^3.0.5",
     "react": "^19.3.1",
     "react-bootstrap": "^2.10.10",
     "react-dom": "^19.3.1",
     "react-loader-spinner": "^8.0.2",
     "react-redux": "^9.3.1",
-    "react-router-dom": "^7.18.5",
-    "js-cookie": "^3.0.5"
+    "react-router-dom": "^7.18.5"
   },
   "devDependencies": {
-    "@types/node": "^24.19.2",
+    "@types/js-cookie": "^3.0.6",
+    "@types/node": "^24.19.4",
     "@types/react": "^19.3.0",
     "@types/react-dom": "^19.3.0",
-    "@types/js-cookie": "^3.0.6",
     "@vitejs/plugin-react": "^6.1.2",
+    "mkcert": "^3.2.0",
     "oxlint": "^1.89.0",
     "swagger-typescript-api": "^13.0.0",
     "typescript": "~7.0.2",
-    "vite": "^8.3.5"
+    "vite": "^8.3.5",
+    "vite-plugin-mkcert": "^1.10.1",
+    "vite-plugin-pwa": "^2.0.0"
   }
 }

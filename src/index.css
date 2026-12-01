@@ -295,3 +295,24 @@ input[type=range]::-webkit-slider-thumb {
   height: 100%;
   object-fit: cover;
 }
+
+/* ================= АДАПТИВНОСТЬ (ДЛЯ ЛАБЫ 7) ================= */
+@media (max-width: 480px) {
+  /* На мобильных устройствах убираем ограничение ширины и тень */
+  #root {
+    max-width: 100%;
+    box-shadow: none;
+  }
+  
+  /* Нижнее меню растягиваем на всю ширину */
+  .bottom-nav {
+    max-width: 100%;
+  }
+}
+
+@media (max-width: 360px) {
+  /* На очень узких экранах (например, iPhone SE) карточки перестраиваем в 1 колонку */
+  .appliances-grid {
+    grid-template-columns: 1fr;
+  }
+}
